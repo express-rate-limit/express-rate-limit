@@ -94,6 +94,10 @@
 			"destination": "/reference/error-codes#err-erl-unknown-validation"
 		},
 		{
+			"source": "/errors/err_erl_invalid_limit",
+			"destination": "/reference/error-codes#err-erl-invalid-limit"
+		},
+		{
 			"source": "/errors/wrn_erl_max_zero",
 			"destination": "/reference/error-codes#wrn-erl-max-zero"
 		},

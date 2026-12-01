@@ -229,14 +229,23 @@ const validations = {
 	},
 
 	/**
-	 * Warns the user that the behaviour for `max: 0` / `limit: 0` is
-	 * changing in the next major release.
+	 * Makes sure the limit is a number, and warns the user that the behaviour
+	 * for `max: 0` / `limit: 0` is changing in the next major release.
 	 *
 	 * @param limit {number} - The maximum number of hits per client.
 	 *
 	 * @returns {void}
 	 */
 	limit(limit: number) {
+		// `totalHits > limit` is always false for these, so no client would ever
+		// be rate limited.
+		if (Number.isNaN(Number(limit))) {
+			throw new ValidationError(
+				'ERR_ERL_INVALID_LIMIT',
+				`The limit must be a number, got ${limit}. No requests will be rate limited.`,
+			)
+		}
+
 		if (limit === 0) {
 			throw new ChangeWarning(
 				'WRN_ERL_MAX_ZERO',

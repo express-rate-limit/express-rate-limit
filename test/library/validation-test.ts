@@ -296,6 +296,18 @@ describe('validations tests', () => {
 			validations.limit(3)
 			expect(logger.warn).not.toHaveBeenCalled()
 		})
+
+		it('should log an error if the limit is not a number', () => {
+			validations.limit(Number.parseInt('', 10))
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({ code: 'ERR_ERL_INVALID_LIMIT' }),
+			)
+		})
+
+		it('should not log an error if the limit is a number', () => {
+			validations.limit(3)
+			expect(logger.error).not.toHaveBeenCalled()
+		})
 	})
 
 	describe('onLimitReached', () => {
