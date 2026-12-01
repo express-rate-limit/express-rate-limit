@@ -39,8 +39,8 @@ changed it). If you use a custom `keyGenerator`, pass the key it returns
 instead.
 
 `resetKey` returns the result of the store's `resetKey` method. For most stores,
-including the default `MemoryStore`, this result is a promise. Await it or add
-a `.catch(...)` to the call, so that you can handle an error from the store, for
+including the default `MemoryStore`, this result is a promise. Await it or add a
+`.catch(...)` to the call, so that you can handle an error from the store, for
 example, when the database is down. Express 5 passes errors from async handlers
 to your error middleware. With Express 4, use `try/catch` or `.catch(...)`. If
 you do neither, the error becomes an unhandled promise rejection.
