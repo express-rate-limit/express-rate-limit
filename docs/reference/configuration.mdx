@@ -519,6 +519,17 @@ a future release. PRs welcome!
 
 </Note>
 
+<Warning>
+
+Because a cancelled request is not counted, a client can avoid the limit
+entirely by closing the connection before the response is sent. Your route
+handler still runs to the end for each of these requests. Do not use
+`skipFailedRequests` on a limiter that protects routes with side effects (such
+as sending an email or a text message) or expensive work. Use a separate limiter
+without it for those routes.
+
+</Warning>
+
 Defaults to `false`.
 
 ## `requestWasSuccessful`

@@ -71,16 +71,29 @@ change, even if their IP is the same. This could also be automated in some kind
 of script for API abuse.
 
 As a workaround, you could strip the port number from the IP address by using a
-custom `keyGenerator` function:
+custom `keyGenerator` function. Pass the result through
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator), as the default
+`keyGenerator` does, so that IPv6 clients are still limited by subnet:
 
 ```ts
+import { isIP } from 'node:net'
+import { ipKeyGenerator } from 'express-rate-limit'
+
+// ...
+
 keyGenerator(request: Request, _response: Response): string {
 	if (!request.ip) {
 		console.error('Warning: request.ip is missing!')
 		return request.socket.remoteAddress
 	}
 
-	return request.ip.replace(/:\d+[^:]*$/, '')
+	// Remove the port from `1.2.3.4:5678` and `[2001:db8::1]:5678`. Do not
+	// change a valid address, because IPv6 addresses also contain colons.
+	const ip = isIP(request.ip)
+		? request.ip
+		: request.ip.replace(/^\[?(.*?)\]?:\d+$/, '$1')
+
+	return ipKeyGenerator(ip)
 }
 ```
 
