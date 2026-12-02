@@ -33,13 +33,13 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
 const limiter = rateLimit({
 	// ...
 	keyGenerator: (req, res) => {
-        // use userID for authenticated users
-        if (userIsAuthenticate(req)) {
-            return req.userId
-        }
-        // fall back to IP address for unauthenticated users
-        // use ipKeyGenerator to apply a /56 subnet to IPv6 users (IPv4 returned unchanged)
-        return ipKeyGenerator(req.ip, 56)
-    },
+		// use userID for authenticated users
+		if (userIsAuthenticate(req)) {
+			return req.userId
+		}
+		// fall back to IP address for unauthenticated users
+		// use ipKeyGenerator to apply a /56 subnet to IPv6 users (IPv4 returned unchanged)
+		return ipKeyGenerator(req.ip, 56)
+	},
 })
 ```
