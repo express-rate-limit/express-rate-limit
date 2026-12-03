@@ -230,7 +230,7 @@ const validations = {
 
 	/**
 	 * Makes sure the limit is a number, and warns the user that the behaviour
-	 * for `max: 0` / `limit: 0` is changing in the next major release.
+	 * for `max: 0` / `limit: 0` changed in the v7 release.
 	 *
 	 * @param limit {number} - The maximum number of hits per client.
 	 *

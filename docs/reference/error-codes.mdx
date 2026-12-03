@@ -509,7 +509,7 @@ Set `validate: {windowMs: false}` in the options to disable the check.
 > Added in `8.7.6`.
 
 This error is logged when the `limit` (or `max`) option, or the value returned
-by a `limit` function, is not a number. This often happens when the limit is
+by a `limit` function, is not a number. This could happen when the limit is
 read from an environment variable that is not set, for example
 `limit: Number.parseInt(process.env.RATE_LIMIT)`, which gives `NaN`. No client
 is ever rate limited with such a limit.
