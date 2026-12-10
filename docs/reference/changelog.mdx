@@ -9,6 +9,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.7.6](https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.6)
+
+### Changed
+
+- Added a deprecation warning for the default export.
+  ([#715](https://github.com/express-rate-limit/express-rate-limit/pull/715))
+
+### Fixed
+
+- Log a validation error if `limit` resolves or is set to `NaN`.
+  ([#721](https://github.com/express-rate-limit/express-rate-limit/pull/721))
+- Types reflect that the `resetKey` method is async.
+- Handle IPv4 translated addresses correctly.
+  ([#717](https://github.com/express-rate-limit/express-rate-limit/pull/717))
+- Fixed an issue where 2 requests arriving simultaneously with only 1 request
+  remaining to hit the limit, would result in both requests being rate-limited.
+  ([#718](https://github.com/express-rate-limit/express-rate-limit/pull/718))
+
+### Documentation
+
+- Updated the old troubleshooting proxy issues guide, and added more info to the
+  `skipFailedRequests` section.
+- Corrected the docs to show that the `resetKey` method may be async.
+
 ## [8.7.5](https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.5)
 
 ### Security
