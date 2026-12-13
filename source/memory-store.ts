@@ -91,9 +91,11 @@ export class MemoryStore implements Store {
 
 		// A client whose window has ended may still be held in memory until the
 		// next cleanup, but its hit count no longer applies.
-		if (client && client.resetTime.getTime() <= Date.now()) return undefined
+		if (!client || client.resetTime.getTime() <= Date.now()) return undefined
 
-		return client
+		// Return a copy, as `increment` does: later requests update the stored
+		// client in place.
+		return { ...client }
 	}
 
 	/**

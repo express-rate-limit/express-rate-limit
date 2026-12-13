@@ -38,6 +38,23 @@ describe('memory store test', () => {
 		})
 	})
 
+	it('returns a separate result for each call to `get`', async () => {
+		const store = new MemoryStore()
+		store.init({ windowMs: minute } as Options)
+		const key = 'test-store'
+
+		await store.increment(key)
+		const first = await store.get(key)
+
+		// A later request must not change the result the caller already holds,
+		// and changing that result must not change the stored hit count.
+		await store.increment(key)
+		expect(first?.totalHits).toEqual(1)
+
+		if (first) first.totalHits = 0
+		expect((await store.get(key))?.totalHits).toEqual(2)
+	})
+
 	it('does not return a hit count from a window that has already reset', async () => {
 		const store = new MemoryStore()
 		store.init({ windowMs: minute } as Options)
