@@ -282,6 +282,9 @@ enforces. It is used in the `RateLimit` and `RateLimit-Policy` headers when
 Can be the identifier itself as a string or a (sync/async) function that accepts
 the Express `req` and `res` objects and then returns a string.
 
+The headers can only contain printable ASCII characters, so any other characters
+in the identifier are percent-encoded, e.g., `Café` is sent as `Caf%C3%A9`.
+
 Defaults to a function that returns a string of the format
 `{limit}-in-{window}`, e.g., `7-in-1.5sec`.
 

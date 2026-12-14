@@ -163,6 +163,45 @@ describe('headers test', () => {
 			.expect(200, 'Hi there!')
 	})
 
+	it.each([
+		['double quotes', 'the "api" limit', '"the \\"api\\" limit"'],
+		['backslashes', 'api\\v1\\', '"api\\\\v1\\\\"'],
+		['separators', 'a"; r=9, "b', '"a\\"; r=9, \\"b"'],
+		['control characters', 'a\tb\r\nc', '"a%09b%0D%0Ac"'],
+		['Latin-1 characters', 'Café', '"Caf%C3%A9"'],
+		[
+			'other characters',
+			'it’s 日本 🚀',
+			'"it%E2%80%99s %E6%97%A5%E6%9C%AC %F0%9F%9A%80"',
+		],
+		['a lone surrogate', 'a\uD83D', '"a%EF%BF%BD"'],
+	])('should send a valid quota name for the standard draft 8 if it contains %s', async (_description, identifier, quotaName) => {
+		const app = createServer(
+			rateLimit({
+				identifier,
+				limit: 5,
+				standardHeaders: 'draft-8',
+				keyGenerator: () => 'foo',
+			}),
+		)
+
+		const response = await request(app)
+			.get('/')
+			.expect(
+				'ratelimit-policy',
+				`${quotaName}; q=5; w=60; pk=:MmMyNmI0NmI2OGZm:`,
+			)
+			.expect('ratelimit', `${quotaName}; r=4; t=60`)
+			.expect(200, 'Hi there!')
+
+		// A client can read the headers.
+		expect(parseRateLimit(response.headers)).toMatchObject({
+			limit: 5,
+			remaining: 4,
+			window: 60,
+		})
+	})
+
 	it('should return the `retry-after` header once IP has reached the max', async () => {
 		const app = createServer(
 			rateLimit({
