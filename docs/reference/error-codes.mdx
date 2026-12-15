@@ -51,7 +51,7 @@ Azure proxy, thus opening up avenues for bypassing the rate limit.
 
 Consider using a custom `keyGenerator` function that strips out the port number
 and passes the address through
-[`ipKeyGenerator`](/reference/helpers#ipkeygenerator) (see
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator-ip-ipv6subnet=56) (see
 [the example](/guides/troubleshooting-proxy-issues#port-numbers-in-ip-addresses)),
 or that uses something like an API key or bearer token to count the hits
 against.
@@ -93,7 +93,7 @@ This error is logged when the `X-Forwarded-For` header is set (indicating use of
 a proxy), but the `trust proxy` setting is `false` (which is the default value).
 
 This usually indicates a configuration issue that will cause express-rate-limit
-to apply it's limits global rather than on a per-user basis. Refer to the
+to apply its limits globally rather than on a per-user basis. Refer to the
 [troubleshooting proxy issues](/guides/troubleshooting-proxy-issues) page for a
 guide to set the `trust proxy` value correctly.
 
@@ -177,7 +177,7 @@ Set `validate: {forwardedHeader: false}` in the options to disable the check.
 
 > Added in `6.10.0`.
 
-This indicates an issue with the Store and/or it's underlying data storage
+This indicates an issue with the Store and/or its underlying data storage
 mechanism.
 
 Ensure the Store returns a positive integer for the `totalHits` value when
@@ -231,9 +231,8 @@ this.
 
 <Warning>
 
-Prior to version `6.11.1`, the library did not take a store prefixes into
-account, and thus could log this incorrectly if two instances use different
-prefixes.
+Prior to version `6.11.1`, the library did not take store prefixes into account,
+and thus could log this incorrectly if two instances use different prefixes.
 
 </Warning>
 
@@ -391,7 +390,7 @@ In certain advanced use cases, such as serving multiple websites from a single
 app, it may be necessary to dynamically create a rate limiter in response to a
 request. In this case the validation check may be disabled, but care should be
 taken to ensure everything works as expected. Consider caching the limiter after
-it's first usage to avoid repeating the initialization cost and any background
+its first usage to avoid repeating the initialization cost and any background
 work the store may require.
 
 Set `validate: {creationStack: false}` in the options to disable the check.
@@ -428,7 +427,8 @@ option - only the default `keyGenerator` makes use of it.
 
 When using a custom `keyGenerator`, the `ipv6Subnet` should instead be set or
 calculated inside the `keyGenerator` and passed as a second parameter to the
-[`ipKeyGenerator`](./helpers#ipkeygenerator) helper function like so:
+[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) helper function
+like so:
 
 ```js
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
@@ -460,7 +460,8 @@ available IP addresses. (See [`ipv6Subnet`](./configuration#ipv6subnet) setting
 for more info.)
 
 Correct this error by wrapping your use of `req.ip` with the
-[`ipKeyGenerator`](./helpers#ipkeygenerator) helper function like so:
+[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) helper function
+like so:
 
 ```js
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'

@@ -38,7 +38,7 @@ header, please follow the steps given below.
     	Make a `get` request to `/ip` and check the IP address returned in the
     	response. If it matches your IP address (which you can get by visiting
     	[ip.nfriedly.com](http://ip.nfriedly.com/) or
-    	[api.ipify.org](https://api.ipify.org/), then the number of proxies is
+    	[api.ipify.org](https://api.ipify.org/)), then the number of proxies is
     	correct and the rate limiter should now work correctly. If not, then keep
     	increasing the number until it does.
     </Step>
@@ -54,7 +54,7 @@ If the server instead sets the `Forwarded` header, the steps are similar except
 that you'll need a
 [custom keyGenerator](/reference/error-codes#err-erl-forwarded-header) because
 express does not have built-in support for the `Forwarded` header (as of version
-5.1.0),
+5.1.0).
 
 ### Port Numbers in IP Addresses
 
@@ -62,18 +62,18 @@ Sometimes, a problem arises because the format of the `X-Forwarded-For` header
 isn't standardized between every reverse proxy out there, and Express takes the
 trusted value verbatim and sets it as `request.ip`.
 
-While some reverse proxy pass a comma delimited list of IP address, some proxies
-(for example, Azure's Application Gateway) will pass a comma delimited list of
-`IP:PORT` instead, where the port is the source port, that can change on every
-request. Because of this, a user can simply close and re-open their browser to
-bypass the rate limit timer as the source port of their HTTP request will
-change, even if their IP is the same. This could also be automated in some kind
-of script for API abuse.
+While some reverse proxies pass a comma delimited list of IP addresses, some
+proxies (for example, Azure's Application Gateway) will pass a comma delimited
+list of `IP:PORT` instead, where the port is the source port, that can change on
+every request. Because of this, a user can simply close and re-open their
+browser to bypass the rate limit timer as the source port of their HTTP request
+will change, even if their IP is the same. This could also be automated in some
+kind of script for API abuse.
 
 As a workaround, you could strip the port number from the IP address by using a
 custom `keyGenerator` function. Pass the result through
-[`ipKeyGenerator`](/reference/helpers#ipkeygenerator), as the default
-`keyGenerator` does, so that IPv6 clients are still limited by subnet:
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator-ip-ipv6subnet=56), as the
+default `keyGenerator` does, so that IPv6 clients are still limited by subnet:
 
 ```ts
 import { isIP } from 'node:net'

@@ -33,9 +33,10 @@ app.post('/reset', async (req, res) => {
 The default [`keyGenerator`](/reference/configuration#keygenerator) stores IPv6
 clients under their [subnet](/reference/configuration#ipv6subnet) rather than
 their full address, so `resetKey(req.ip)` would not match their key. Passing the
-IP through [`ipKeyGenerator`](/reference/helpers#ipkeygenerator) produces the
-same key the limiter uses (pass your `ipv6Subnet` as the second argument if you
-changed it). If you use a custom `keyGenerator`, pass the key it returns
+IP through
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator-ip-ipv6subnet=56) produces
+the same key the limiter uses (pass your `ipv6Subnet` as the second argument if
+you changed it). If you use a custom `keyGenerator`, pass the key it returns
 instead.
 
 `resetKey` returns the result of the store's `resetKey` method. For most stores,
