@@ -25,6 +25,7 @@
 					"reference/stores",
 					"reference/instance-api",
 					"reference/request-api",
+					"reference/helpers",
 					"reference/error-codes",
 					"reference/changelog"
 				]

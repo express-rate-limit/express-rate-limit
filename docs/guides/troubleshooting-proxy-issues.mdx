@@ -72,8 +72,8 @@ kind of script for API abuse.
 
 As a workaround, you could strip the port number from the IP address by using a
 custom `keyGenerator` function. Pass the result through
-[`ipKeyGenerator`](/reference/helpers#ipkeygenerator-ip-ipv6subnet=56), as the
-default `keyGenerator` does, so that IPv6 clients are still limited by subnet:
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator), as the default
+`keyGenerator` does, so that IPv6 clients are still limited by subnet:
 
 ```ts
 import { isIP } from 'node:net'

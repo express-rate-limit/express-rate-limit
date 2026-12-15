@@ -51,7 +51,7 @@ Azure proxy, thus opening up avenues for bypassing the rate limit.
 
 Consider using a custom `keyGenerator` function that strips out the port number
 and passes the address through
-[`ipKeyGenerator`](/reference/helpers#ipkeygenerator-ip-ipv6subnet=56) (see
+[`ipKeyGenerator`](/reference/helpers#ipkeygenerator) (see
 [the example](/guides/troubleshooting-proxy-issues#port-numbers-in-ip-addresses)),
 or that uses something like an API key or bearer token to count the hits
 against.
@@ -427,8 +427,7 @@ option - only the default `keyGenerator` makes use of it.
 
 When using a custom `keyGenerator`, the `ipv6Subnet` should instead be set or
 calculated inside the `keyGenerator` and passed as a second parameter to the
-[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) helper function
-like so:
+[`ipKeyGenerator`](./helpers#ipkeygenerator) helper function like so:
 
 ```js
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
@@ -460,8 +459,7 @@ available IP addresses. (See [`ipv6Subnet`](./configuration#ipv6subnet) setting
 for more info.)
 
 Correct this error by wrapping your use of `req.ip` with the
-[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) helper function
-like so:
+[`ipKeyGenerator`](./helpers#ipkeygenerator) helper function like so:
 
 ```js
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'

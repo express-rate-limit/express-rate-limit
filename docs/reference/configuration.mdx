@@ -350,13 +350,12 @@ Should be a (sync/async) function that accepts the Express `request` and
 `response` objects and then returns a string.
 
 By default, the client's IP address is used with the
-[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) method to apply
-the configured [`ipv6Subnet`](#ipv6subnet) to IPv6 addresses.
+[`ipKeyGenerator`](./helpers#ipkeygenerator) method to apply the configured
+[`ipv6Subnet`](#ipv6subnet) to IPv6 addresses.
 
 Custom `keyGenerator`s that fall back to IP addresses should use the provided
-[`ipKeyGenerator`](./helpers#ipkeygenerator-ip-ipv6subnet=56) method and a
-chosen subnet for IPv6 addresses (see [ipv6Subnet](#ipv6subnet) discussion
-below.)
+[`ipKeyGenerator`](./helpers#ipkeygenerator) method and a chosen subnet for IPv6
+addresses (see [ipv6Subnet](#ipv6subnet) discussion below.)
 
 ```ts
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
