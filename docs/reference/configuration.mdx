@@ -326,7 +326,7 @@ By default, the
 [`memory-store`](https://github.com/express-rate-limit/express-rate-limit/blob/main/source/memory-store.ts)
 is used.
 
-See [Data Stores](/reference/stores) for a list of avalliable stores and other
+See [Data Stores](/reference/stores) for a list of available stores and other
 information.
 
 ## `passOnStoreError`
@@ -388,7 +388,7 @@ that by allowing the rate-limiter to block an entire range of IPv6 addresses at
 once.
 
 It's generally not possible to know what subnet an ISP has assigned to a user,
-so we have to make an educuated guess.
+so we have to make an educated guess.
 
 The default value is 56, corresponding to a /56 subnet.
 
@@ -397,15 +397,15 @@ The valid range is 1-128, but typically ISPs assign subnets in the range of
 disabled) will warn for values outside the 32-64 range.
 
 Smaller values block larger ranges of IPs at once. 56 is a moderately aggressive
-default. It may be increased to if users are being incorrectly blocked (try 60
-or 64), or decreased if you are seeing evidence of abuse.
+default. It may be increased if users are being incorrectly blocked (try 60 or
+64), or decreased if you are seeing evidence of abuse.
 
 64, 60 ([Comcast](https://news.ycombinator.com/item?id=44228908)), 56, and 48
 are all common values used by various ISPs.
 
 The option may also be set to a function that returns the value if you want to
 apply different subnets to different users. (It's not always possible to know
-what subnet a given user has, but you could make an educuated guess based on
+what subnet a given user has, but you could make an educated guess based on
 their ISP - see the example below.)
 
 Set to false to disable and always use the IP without masking.
