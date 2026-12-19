@@ -50,6 +50,30 @@ const getPartitionKey = (key: string): string => {
 }
 
 /**
+ * Serializes a value as a structured field string, including the surrounding
+ * quotes. See https://www.rfc-editor.org/rfc/rfc9651#name-serializing-a-string.
+ *
+ * Quotes and backslashes are escaped. Such a string can only hold printable
+ * ASCII characters, so the UTF-8 bytes of any others are percent-encoded: Node
+ * throws an error when a header contains some of them, which would fail the
+ * request.
+ *
+ * @param value {string} - The value to serialize.
+ */
+const serializeString = (value: string): string => {
+	const escaped = String(value)
+		.replace(/["\\]/g, '\\$&')
+		.replace(/[^ -~]+/g, (characters) =>
+			Buffer.from(characters)
+				.toString('hex')
+				.toUpperCase()
+				.replace(/../g, '%$&'),
+		)
+
+	return `"${escaped}"`
+}
+
+/**
  * Sets `X-RateLimit-*` headers on a response.
  *
  * @param response {Response} - The express response object to set headers on.
@@ -149,12 +173,13 @@ export const setDraft8Headers = (
 	const windowSeconds = Math.ceil(windowMs / 1000)
 	const resetSeconds = getResetSeconds(windowMs, info.resetTime)
 	const partitionKey = getPartitionKey(key)
+	const policyName = serializeString(name)
 
 	const header = `r=${info.remaining}; t=${resetSeconds}`
 	const policy = `q=${info.limit}; w=${windowSeconds}; pk=:${partitionKey}:`
 
-	response.append('RateLimit', `"${name}"; ${header}`)
-	response.append('RateLimit-Policy', `"${name}"; ${policy}`)
+	response.append('RateLimit', `${policyName}; ${header}`)
+	response.append('RateLimit-Policy', `${policyName}; ${policy}`)
 }
 
 /**
