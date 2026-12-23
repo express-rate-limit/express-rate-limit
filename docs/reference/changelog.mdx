@@ -16,6 +16,9 @@ and this project adheres to
 - Escape the `identifier` in the `draft-8` headers. Quotes and backslashes made
   the headers invalid, and characters such as `’` or `日` made every request
   fail.
+- `skipFailedRequests` now also un-counts requests that were cancelled before
+  they reached the rate limiter, or while it was waiting (e.g. for the store) if
+  the route then responded synchronously.
 
 ## [8.7.6](https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.6)
 

@@ -397,7 +397,16 @@ const rateLimit = (
 			// that fire during skip/key/increment awaits are never missed.
 			const closePromise =
 				config.skipFailedRequests &&
-				new Promise<void>((resolve) => response.once('close', resolve))
+				new Promise<boolean>((resolve) => {
+					// Check whether the request was cancelled at the time of closing. The
+					// route handler might still end the response after that.
+					const onClose = () => resolve(!response.writableEnded)
+
+					// The client may have disconnected while an earlier middleware was
+					// running, in which case `close` has already fired and won't again.
+					if (response.destroyed) onClose()
+					else response.once('close', onClose)
+				})
 
 			const finishPromise =
 				(config.skipFailedRequests || config.skipSuccessfulRequests) &&
@@ -592,8 +601,8 @@ const rateLimit = (
 
 					if (closePromise) {
 						void closePromise
-							.then(async () => {
-								if (!response.writableEnded) await decrementKey()
+							.then(async (cancelled) => {
+								if (cancelled) await decrementKey()
 							})
 							.catch((error: unknown) => {
 								config.logger.error(

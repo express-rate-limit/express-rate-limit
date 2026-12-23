@@ -13,7 +13,11 @@ import {
 	it,
 	jest,
 } from '@jest/globals'
-import type { NextFunction, Request, Response } from 'express'
+import express, {
+	type NextFunction,
+	type Request,
+	type Response,
+} from 'express'
 import { agent as request } from 'supertest'
 import rateLimit, {
 	type ClientRateLimitInfo,
@@ -974,6 +978,62 @@ describe('middleware test', () => {
 		// Wait for the middleware to finish processing
 		await middlewarePromise
 
+		expect(store.decrementWasCalled).toEqual(true)
+	})
+
+	it.each([
+		['before reaching the middleware', 'before'],
+		['while the middleware is running', 'during'],
+	])('should decrement hits when the response closes %s and `skipFailedRequests` is set to true', async (_name, when) => {
+		jest.useRealTimers()
+
+		const store = new MockStore()
+		const app = express()
+
+		// Make the client disconnect, and wait until the server has noticed
+		const disconnect = async (response: Response) => {
+			const closed = new Promise((resolve) => response.once('close', resolve))
+			hangRequest.destroy()
+			await closed
+			await new Promise((resolve) => setImmediate(resolve))
+		}
+
+		app.use(async (_request, response, next) => {
+			if (when === 'before') await disconnect(response)
+			next()
+		})
+		app.use(
+			rateLimit({
+				skipFailedRequests: true,
+				async keyGenerator(_request, response) {
+					if (when === 'during') await disconnect(response)
+					return 'key'
+				},
+				store,
+			}),
+		)
+		const routeReached = new Promise<void>((resolve) => {
+			app.get('/', (_request, response) => {
+				response.send('Hi there!')
+				resolve()
+			})
+		})
+
+		const listener = app.listen(0, '127.0.0.1')
+		listener.unref() // don't keep the process from exiting if the test fails
+		await new Promise((resolve) => listener.once('listening', resolve))
+
+		const { port } = listener.address() as AddressInfo
+		const hangRequest = HTTP.get(`http://127.0.0.1:${port}/`)
+		hangRequest.on('error', (_error) => {
+			/* expected, but if we don't add a listener, the test fails */
+		})
+
+		await routeReached
+		await new Promise((resolve) => setImmediate(resolve))
+		listener.close()
+
+		expect(store.incrementWasCalled).toEqual(true)
 		expect(store.decrementWasCalled).toEqual(true)
 	})
 
