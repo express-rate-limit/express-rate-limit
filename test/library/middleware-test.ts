@@ -915,9 +915,9 @@ describe('middleware test', () => {
 		expect(port).toBeDefined()
 
 		const responseHandler = jest.fn()
-		// wrap address in [] because it's often an IPv6 address (which uses :'s instead of .'s to separate sections)
+		// pass the address separately rather than in a url, since it may be IPv6 or, on machines without IPv6, IPv4
 		const hangRequest = HTTP.get(
-			`http://[${address}]:${port}/hang-server`,
+			{ host: address, port, path: '/hang-server' },
 			responseHandler,
 		)
 
