@@ -13,9 +13,8 @@ received and automatically reduces that hit count as time elapses.
 A store **must** have the `increment`, `decrement`, and `resetKey` public
 methods. It may optionally have the `init`, `get` and `resetAll` public methods
 and a `prefix` (string) or `localKeys` (boolean) field. For backwards
-compatibility with versions prior to `6.0.0`, it may also have the `incr` and
-`decr` public methods. Finally, it may have a `constructor` and any number of
-private methods.
+compatibility with versions prior to `6.0.0`, it may also have the `incr` public
+method. Finally, it may have a `constructor` and any number of private methods.
 
 The `increment` method is the primary interface between the middleware and the
 store. It adds 1 to the internal count for a key and returns an object
@@ -62,14 +61,15 @@ MemoryStore where two instances will automatically keep separate counts. Setting
 it to `true` will prevent false positives from the `singleCount` validation
 check.
 
-The `get` and `resetKey` methods can be called from the middleware, like so:
+The `get` and `resetKey` methods can be called from the middleware, using
+`getKey` and `resetKey`, like so:
 
 ```ts
 // Create a rate limiter.
 const limiter = rateLimit({/* ... */})
 
 // Fetch or reset the hit count for a key.
-limiter.get('1.2.3.4')
+limiter.getKey('1.2.3.4')
 limiter.resetKey('1.2.3.4')
 ```
 
