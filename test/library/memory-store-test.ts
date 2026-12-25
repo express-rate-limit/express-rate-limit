@@ -70,6 +70,42 @@ describe('memory store test', () => {
 		expect(second.totalHits).toEqual(2)
 	})
 
+	it('does not let a caller mutate the stored client through the result of `get`', async () => {
+		const store = new MemoryStore()
+		store.init({ windowMs: minute } as Options)
+		const key = 'test-store'
+
+		await store.increment(key)
+		await store.increment(key)
+
+		const client = await store.get(key)
+		expect(client).toBeDefined()
+		const resetTime = client?.resetTime?.getTime()
+		if (client) {
+			client.totalHits = 0
+			client.resetTime?.setTime(0)
+		}
+
+		const stored = await store.get(key)
+		expect(stored?.totalHits).toEqual(2)
+		expect(stored?.resetTime?.getTime()).toEqual(resetTime)
+	})
+
+	it('does not let a caller mutate the stored client through the result of `increment`', async () => {
+		const store = new MemoryStore()
+		store.init({ windowMs: minute } as Options)
+		const key = 'test-store'
+
+		const client = await store.increment(key)
+		const resetTime = client.resetTime?.getTime()
+		client.totalHits = 0
+		client.resetTime?.setTime(0)
+
+		const stored = await store.get(key)
+		expect(stored?.totalHits).toEqual(1)
+		expect(stored?.resetTime?.getTime()).toEqual(resetTime)
+	})
+
 	it('sets the value to 1 on first call to `increment`', async () => {
 		const store = new MemoryStore()
 		store.init({ windowMs: minute } as Options)

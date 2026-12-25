@@ -91,9 +91,15 @@ export class MemoryStore implements Store {
 
 		// A client whose window has ended may still be held in memory until the
 		// next cleanup, but its hit count no longer applies.
-		if (client && client.resetTime.getTime() <= Date.now()) return undefined
+		if (!client || client.resetTime.getTime() <= Date.now()) return undefined
 
-		return client
+		// Return a copy (including the `resetTime` date): the stored client is
+		// mutated by later hits, and a caller mutating the returned object must
+		// not be able to change the stored hit count or reset time.
+		return {
+			totalHits: client.totalHits,
+			resetTime: new Date(client.resetTime.getTime()),
+		}
 	}
 
 	/**
@@ -115,9 +121,14 @@ export class MemoryStore implements Store {
 
 		client.totalHits++
 
-		// Return a copy: the caller reads it after an `await`, by which time other
-		// requests may have incremented the same client.
-		return { ...client }
+		// Return a copy (including the `resetTime` date): the caller reads it
+		// after an `await`, by which time other requests may have incremented
+		// the same client, and a caller mutating the returned object must not
+		// be able to change the stored hit count or reset time.
+		return {
+			totalHits: client.totalHits,
+			resetTime: new Date(client.resetTime.getTime()),
+		}
 	}
 
 	/**
