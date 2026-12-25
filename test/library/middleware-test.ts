@@ -1395,5 +1395,35 @@ describe('middleware test', () => {
 			)
 			expect(store.decrement).not.toHaveBeenCalled()
 		})
+
+		it('should log ERR_ERL_DOUBLE_COUNT once when the same limiter instance runs twice on a single request', async () => {
+			const limiter = rateLimit({
+				limit: 5,
+				logger,
+			})
+			const app = createServer([limiter, limiter])
+
+			await request(app).get('/').expect(200)
+			expect(logger.error).toHaveBeenCalledTimes(1)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({ code: 'ERR_ERL_DOUBLE_COUNT' }),
+			)
+
+			// Subsequent requests should not re-log the validation error
+			await request(app).get('/').expect(200)
+			expect(logger.error).toHaveBeenCalledTimes(1)
+		})
+
+		it('should not log ERR_ERL_DOUBLE_COUNT when singleCount validation is disabled', async () => {
+			const limiter = rateLimit({
+				limit: 5,
+				logger,
+				validate: { singleCount: false },
+			})
+			const app = createServer([limiter, limiter])
+
+			await request(app).get('/').expect(200)
+			expect(logger.error).not.toHaveBeenCalled()
+		})
 	})
 })

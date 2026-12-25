@@ -284,6 +284,68 @@ describe('validations tests', () => {
 			validations2.singleCount(request as any, store2 as Store, key)
 			expect(logger.error).not.toHaveBeenCalled()
 		})
+
+		it('should log an error once if the same validations instance double-counts a request', () => {
+			const request = {}
+			const store = { localKeys: true }
+			const key = '1.2.3.4'
+
+			validations.singleCount(request as any, store as Store, key)
+			expect(logger.error).not.toHaveBeenCalled()
+			validations.singleCount(request as any, store as Store, key)
+			expect(logger.error).toHaveBeenCalledTimes(1)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({
+					code: 'ERR_ERL_DOUBLE_COUNT',
+				}),
+			)
+
+			// Subsequent calls on the same request should not log duplicate errors
+			validations.singleCount(request as any, store as Store, key)
+			expect(logger.error).toHaveBeenCalledTimes(1)
+		})
+
+		it('should disable singleCount for subsequent requests after the first request', () => {
+			const request1 = {}
+			const request2 = {}
+			const store = { localKeys: true }
+			const key = '1.2.3.4'
+
+			validations.singleCount(request1 as any, store as Store, key)
+			validations.singleCount(request2 as any, store as Store, key)
+			validations.singleCount(request2 as any, store as Store, key)
+			expect(logger.error).not.toHaveBeenCalled()
+		})
+
+		it('should still detect double-counting on the first request if another request interleaves', () => {
+			const request1 = {}
+			const request2 = {}
+			const store = { localKeys: true }
+			const key = '1.2.3.4'
+
+			validations.singleCount(request1 as any, store as Store, key)
+			validations.singleCount(request2 as any, store as Store, key)
+			expect(logger.error).not.toHaveBeenCalled()
+
+			validations.singleCount(request1 as any, store as Store, key)
+			expect(logger.error).toHaveBeenCalledTimes(1)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({
+					code: 'ERR_ERL_DOUBLE_COUNT',
+				}),
+			)
+		})
+
+		it('should not detect double-counting on the same request after disable() is called', () => {
+			const request = {}
+			const store = { localKeys: true }
+			const key = '1.2.3.4'
+
+			validations.singleCount(request as any, store as Store, key)
+			validations.disable()
+			validations.singleCount(request as any, store as Store, key)
+			expect(logger.error).not.toHaveBeenCalled()
+		})
 	})
 
 	describe('limit', () => {
