@@ -543,28 +543,71 @@ export const getValidations = (
 	}
 
 	const wrappedValidations = { enabled } as Validations
+	// Track the first request checked by `singleCount` so invoking the same
+	// limiter instance more than once during that request still detects
+	// double-counting, while subsequent requests skip the check.
+	let singleCountFirstRequest: WeakSet<Request> | undefined
+
 	// Wrap all validations to handle disabling and thrown errors
 	for (const [name, validation] of Object.entries(validations)) {
-		if (typeof validation === 'function')
-			(wrappedValidations as { [index: string]: any })[name] = (
-				...args: any[]
+		if (typeof validation !== 'function') continue
+
+		if (name === 'disable') {
+			wrappedValidations.disable = () => {
+				singleCountFirstRequest = undefined
+				validations.disable.call(wrappedValidations)
+			}
+			continue
+		}
+
+		const runValidation = (...args: any[]): boolean => {
+			try {
+				;(validation as (...args: any[]) => void).apply(
+					wrappedValidations,
+					args,
+				)
+				return true
+			} catch (error: any) {
+				if (error instanceof ChangeWarning) logger.warn(error)
+				else logger.error(error)
+				return false
+			}
+		}
+
+		if (name === 'singleCount') {
+			wrappedValidations.singleCount = (
+				request: Request,
+				store: Store,
+				key: string,
 			) => {
-				if (!(enabled[name] ?? enabled.default)) {
+				const isFirstRequest = singleCountFirstRequest?.has(request) ?? false
+				if (!isFirstRequest && !(enabled.singleCount ?? enabled.default)) {
 					return
 				}
 
-				enabled[name] = false // disable on the first run
+				if (!isFirstRequest) {
+					singleCountFirstRequest = new WeakSet([request])
+					enabled.singleCount = false // disable for subsequent requests
+				}
 
-				try {
-					;(validation as (...args: any[]) => void).apply(
-						wrappedValidations,
-						args,
-					)
-				} catch (error: any) {
-					if (error instanceof ChangeWarning) logger.warn(error)
-					else logger.error(error)
+				if (!runValidation(request, store, key)) {
+					// Stop checking once double-counting has been reported for this request
+					singleCountFirstRequest = undefined
 				}
 			}
+			continue
+		}
+
+		;(wrappedValidations as { [index: string]: any })[name] = (
+			...args: any[]
+		) => {
+			if (!(enabled[name] ?? enabled.default)) {
+				return
+			}
+
+			enabled[name] = false // disable on the first run
+			runValidation(...args)
+		}
 	}
 
 	// When someone calls `util.inspect` on this object, print only the list of

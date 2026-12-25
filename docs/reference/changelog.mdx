@@ -16,6 +16,8 @@ and this project adheres to
 - Escape the `identifier` in the `draft-8` headers. Quotes and backslashes made
   the headers invalid, and characters such as `’` or `日` made every request
   fail.
+- Report `ERR_ERL_DOUBLE_COUNT` when the same rate limiter instance is invoked
+  more than once for a single request.
 
 ## [8.7.6](https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.6)
 
