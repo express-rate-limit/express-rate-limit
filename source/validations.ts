@@ -229,20 +229,23 @@ const validations = {
 	},
 
 	/**
-	 * Makes sure the limit is a number, and warns the user that the behaviour
-	 * for `max: 0` / `limit: 0` changed in the v7 release.
+	 * Makes sure the limit is a non-negative integer, and warns the user that
+	 * the behaviour for `max: 0` / `limit: 0` changed in the v7 release.
 	 *
 	 * @param limit {number} - The maximum number of hits per client.
 	 *
 	 * @returns {void}
 	 */
 	limit(limit: number) {
-		// `totalHits > limit` is always false for these, so no client would ever
-		// be rate limited.
-		if (Number.isNaN(Number(limit))) {
+		// A `NaN` or infinite limit never rate limits any client, a negative
+		// limit blocks every request, and a fractional limit produces
+		// non-integer `RateLimit` header values, so none of them can be what
+		// the user intended. Coerce first, as before, so that a numeric string
+		// read from an environment variable is still accepted.
+		if (!Number.isInteger(Number(limit)) || Number(limit) < 0) {
 			throw new ValidationError(
 				'ERR_ERL_INVALID_LIMIT',
-				`The limit must be a number, got ${limit}. No requests will be rate limited.`,
+				`The limit must be a non-negative integer, got ${limit}.`,
 			)
 		}
 

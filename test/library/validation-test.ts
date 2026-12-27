@@ -308,6 +308,27 @@ describe('validations tests', () => {
 			validations.limit(3)
 			expect(logger.error).not.toHaveBeenCalled()
 		})
+
+		it('should log an error if the limit is negative', () => {
+			validations.limit(-1)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({ code: 'ERR_ERL_INVALID_LIMIT' }),
+			)
+		})
+
+		it('should log an error if the limit is not an integer', () => {
+			validations.limit(2.5)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({ code: 'ERR_ERL_INVALID_LIMIT' }),
+			)
+		})
+
+		it('should log an error if the limit is infinite', () => {
+			validations.limit(Number.POSITIVE_INFINITY)
+			expect(logger.error).toHaveBeenCalledWith(
+				expect.objectContaining({ code: 'ERR_ERL_INVALID_LIMIT' }),
+			)
+		})
 	})
 
 	describe('onLimitReached', () => {
