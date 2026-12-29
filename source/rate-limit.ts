@@ -219,9 +219,11 @@ const parseOptions = (passedOptions: Partial<Options>): Configuration => {
 			const hours = config.windowMs / (1000 * 60 * 60)
 			const days = config.windowMs / (1000 * 60 * 60 * 24)
 
-			if (seconds < 60) duration = `${seconds}sec`
-			else if (minutes < 60) duration = `${minutes}min`
-			else if (hours < 24) duration = `${hours}hr${hours > 1 ? 's' : ''}`
+			if (seconds < 60 || !Number.isInteger(minutes)) duration = `${seconds}sec`
+			else if (minutes < 60 || !Number.isInteger(hours))
+				duration = `${minutes}min`
+			else if (hours < 24 || !Number.isInteger(days))
+				duration = `${hours}hr${hours > 1 ? 's' : ''}`
 			else duration = `${days}day${days > 1 ? 's' : ''}`
 
 			return `${limit}-in-${duration}`
