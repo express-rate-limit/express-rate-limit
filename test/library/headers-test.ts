@@ -142,6 +142,25 @@ describe('headers test', () => {
 			.expect(200, 'Hi there!')
 	})
 
+	it.each([
+		[100, '100sec'],
+		[90 * 60, '90min'],
+		[36 * 60 * 60, '36hrs'],
+	])('should use a whole number in the draft 8 quota name for a %d second window', async (seconds, duration) => {
+		const app = createServer(
+			rateLimit({
+				windowMs: seconds * 1000,
+				limit: 5,
+				standardHeaders: 'draft-8',
+			}),
+		)
+
+		await request(app)
+			.get('/')
+			.expect('ratelimit', `"5-in-${duration}"; r=4; t=${seconds}`)
+			.expect(200, 'Hi there!')
+	})
+
 	it('should override the quota name if specified for the standard draft 8', async () => {
 		const app = createServer(
 			rateLimit({
