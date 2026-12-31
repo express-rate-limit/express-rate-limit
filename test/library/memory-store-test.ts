@@ -117,6 +117,22 @@ describe('memory store test', () => {
 		expect(client?.totalHits).toEqual(0)
 	})
 
+	it('does not create a client when `decrement` is called for an unknown key', async () => {
+		const store = new MemoryStore()
+		store.init({ windowMs: minute } as Options)
+		const key = 'test-store'
+
+		await store.decrement(key)
+
+		expect(await store.get(key)).toBeUndefined()
+
+		// The window starts at the first hit, not at the earlier decrement.
+		jest.advanceTimersByTime(minute / 2)
+		const { totalHits, resetTime } = await store.increment(key)
+		expect(totalHits).toEqual(1)
+		expect(resetTime.getTime()).toEqual(Date.now() + minute)
+	})
+
 	test('resetKey should remove the key from storage', async () => {
 		const store = new MemoryStore()
 
