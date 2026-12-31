@@ -128,9 +128,13 @@ export class MemoryStore implements Store {
 	 * @public
 	 */
 	async decrement(key: string): Promise<void> {
-		const client = this.getClient(key)
+		// Look the client up without creating one: decrementing a key that was
+		// never incremented (or was already reset) must not materialize a
+		// client, as that would anchor its window at the decrement time
+		// instead of at its first hit.
+		const client = this.current.get(key) ?? this.previous.get(key)
 
-		if (client.totalHits > 0) client.totalHits--
+		if (client && client.totalHits > 0) client.totalHits--
 	}
 
 	/**
